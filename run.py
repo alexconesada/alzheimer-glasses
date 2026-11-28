@@ -137,7 +137,7 @@ def process_camera(
 # --------------------------------
 # Application orchestration
 # --------------------------------
-def run(pi=False, show_preview=False):
+def run(pi=False, show_preview=False, vflip=False):
     known_faces, known_names = load_known_faces()
 
     if not known_faces:
@@ -198,11 +198,18 @@ def main():
         help="Display camera preview"
     )
 
+    parser.add_argument(
+            "--vflip",
+            action="store_true",
+            help="Flip camera vertically"
+        )
+    
     args = parser.parse_args()
 
     return run(
         pi=args.pi,
-        show_preview=args.preview
+        show_preview=args.preview,
+        vflip=args.vflip
     )
 
 

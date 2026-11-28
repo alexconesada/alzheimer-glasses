@@ -103,13 +103,14 @@ def process_camera(
     known_faces,
     known_names,
     pi=False,
-    show_preview=False
+    show_preview=False,
+    vflip=False
 ):
     last_name = None
 
     while True:
         ret, frame = camera_lib.read_camera(
-            camera_device, pi
+            camera_device, pi, vflip
         )
 
         if not ret:
@@ -147,7 +148,7 @@ def run(pi=False, show_preview=False, vflip=False):
     print(f"Loaded {len(known_faces)} people.")
     print(f"People: {', '.join(known_names)}")
 
-    camera_device = camera_lib.enable_camera(pi, show_preview)
+    camera_device = camera_lib.enable_camera(pi, show_preview, vflip)
 
     if camera_device is None:
         return 1
@@ -165,7 +166,8 @@ def run(pi=False, show_preview=False, vflip=False):
             known_faces,
             known_names,
             pi,
-            show_preview
+            show_preview,
+            vflip
         )
 
     except KeyboardInterrupt:

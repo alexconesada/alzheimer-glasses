@@ -2,12 +2,13 @@ import cv2
 import sys
 import time
 
-def enable_camera(pi=False, show_preview=False):
+def enable_camera(pi=False, show_preview=False, vflip=False):
     camera_device = None
 
     try:
         if pi:
             from picamera2 import Picamera2, Preview
+            from libcamera import Transform
 
             camera_device = Picamera2()
 
@@ -16,10 +17,10 @@ def enable_camera(pi=False, show_preview=False):
                     "size": (640, 480),
                     "format": "RGB888"
                 },
+                transform=Transform(vflip=True),
                 controls={"FrameRate": 10},
                 buffer_count=3
             )
-
             camera_device.configure(config)
             if show_preview:
                 camera_device.start_preview(
@@ -51,12 +52,16 @@ def enable_camera(pi=False, show_preview=False):
         return None
 
 
-def read_camera(camera_device, pi=False):
+def read_camera(camera_device, pi=False, vflip=False):
     try:
         if pi:
             return True, camera_device.capture_array("main")
         else:
-            return camera_device.read()
+            if vflip:
+                ret, frame = camera_device.read()
+                return ret, cv2.flip(frame, 0)
+            else:
+                return camera_device.read()
 
     except Exception as e:
         print(f"Error reading camera: {e}", file=sys.stderr)

@@ -52,10 +52,14 @@ def enable_camera(pi=False, show_preview=False, vertical_flip=False):
         return None
 
 
-def read_camera(camera_device, pi=False, vflip=False):
+def read_camera(camera_device, pi=False, vflip=False, rr90=False):
     try:
         if pi:
-            return True, camera_device.capture_array("main")
+            frame = camera_device.capture_array("main")
+            if rr90:
+                return True, cv2.rotate(frame, cv2.ROTATE_90_CLOCKWISE)
+            else:    
+                return True, frame
         else:
             if vflip:
                 ret, frame = camera_device.read()

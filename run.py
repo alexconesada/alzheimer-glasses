@@ -7,6 +7,7 @@ import subprocess
 import constants
 import camera_lib
 import sys
+import time
 
 # --------------------------------
 # Load registered faces
@@ -107,6 +108,7 @@ def process_camera(
     vflip=False
 ):
     last_name = None
+    last_name_timer = 0
     counter_frame_error = 0
 
     while True:
@@ -133,11 +135,15 @@ def process_camera(
         )
 
         for name in names:
-            if name == "Unknown" or name == last_name:
+            if name == "Unknown":
+                continue
+
+            if name == last_name and (time.monotonic() - last_name_timer <= constants.SECONDS_TO_FORGET_LAST_NAME):
                 continue
 
             announce(name)
             last_name = name
+            last_name_timer = time.monotonic()
 
         if show_preview and not pi:
             if not display_preview(frame):

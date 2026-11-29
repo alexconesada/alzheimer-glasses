@@ -105,7 +105,8 @@ def process_camera(
     known_names,
     pi=False,
     show_preview=False,
-    vflip=False
+    vflip=False,
+    rr90=False
 ):
     last_name = None
     last_name_timer = 0
@@ -113,7 +114,7 @@ def process_camera(
 
     while True:
         ret, frame = camera_lib.read_camera(
-            camera_device, pi, vflip
+            camera_device, pi, vflip, rr90
         )
 
         if not ret:
@@ -127,7 +128,6 @@ def process_camera(
         # Reset the counter of frame errors
         counter_frame_error = 0
        
-
         names = recognize_faces(
             frame,
             known_faces,
@@ -153,7 +153,7 @@ def process_camera(
 # --------------------------------
 # Application orchestration
 # --------------------------------
-def run(pi=False, show_preview=False, vflip=False):
+def run(pi=False, show_preview=False, vflip=False, rr90=False):
     known_faces, known_names = load_known_faces()
 
     if not known_faces:
@@ -182,7 +182,8 @@ def run(pi=False, show_preview=False, vflip=False):
             known_names,
             pi,
             show_preview,
-            vflip
+            vflip,
+            rr90
         )
 
     except KeyboardInterrupt:
@@ -220,13 +221,20 @@ def main():
             action="store_true",
             help="Flip camera vertically"
         )
+
+    parser.add_argument(
+            "--rr90",
+            action="store_true",
+            help="Rotate image capture 90deg right"
+        )
     
     args = parser.parse_args()
 
     return run(
         pi=args.pi,
         show_preview=args.preview,
-        vflip=args.vflip
+        vflip=args.vflip,
+        rr90=args.rr90
     )
 
 

@@ -6,7 +6,7 @@ import os
 import subprocess
 import constants
 import camera_lib
-
+import sys
 
 # --------------------------------
 # Load registered faces
@@ -107,6 +107,7 @@ def process_camera(
     vflip=False
 ):
     last_name = None
+    counter_frame_error = 0
 
     while True:
         ret, frame = camera_lib.read_camera(
@@ -114,8 +115,16 @@ def process_camera(
         )
 
         if not ret:
-            print("Error: Failed to grab frame.")
-            break
+            counter_frame_error = counter_frame_error + 1
+            if counter_frame_error >= constants.MAX_ERROR_FRAMES_ACCEPTED:
+                print("Error: Failed to grab frames.", file=sys.stderr)
+                break
+
+            continue # retry
+    
+        # Reset the counter of frame errors
+        counter_frame_error = 0
+       
 
         names = recognize_faces(
             frame,

@@ -2,7 +2,7 @@ import cv2
 import sys
 import time
 
-def enable_camera(pi=False, show_preview=False, vflip=False):
+def enable_camera(pi=False, show_preview=False, vertical_flip=False):
     camera_device = None
 
     try:
@@ -17,7 +17,7 @@ def enable_camera(pi=False, show_preview=False, vflip=False):
                     "size": (640, 480),
                     "format": "RGB888"
                 },
-                transform=Transform(vflip=True),
+                transform=Transform(vflip=vertical_flip),
                 controls={"FrameRate": 10},
                 buffer_count=3
             )
